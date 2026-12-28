@@ -16,7 +16,7 @@ const punt=p=>'<i class="pt" style="background:'+PHCOL[p]+'"></i>';
 const barra=(v,c)=>'<span class="tr"><i style="width:'+Math.max(0,Math.min(100,v))+'%'+(c?';background:'+c:"")+'"></i></span>';
 
 /* ================= NAVEGACIÓ ================= */
-function go(r){route=r;SHEET=null;UI.obre={};UI.sec=null;if(r==="today")EDIT=TODAY();render();window.scrollTo(0,0);}
+function go(r){route=r;UI.ord=false;SHEET=null;UI.obre={};UI.sec=null;if(r==="today")EDIT=TODAY();render();window.scrollTo(0,0);}
 function render(){
   applyTheme();
   $("tabs").innerHTML=[["today","avui",t("today")],["calendar","calendari",t("calendar")],["cycle","cicle",t("cycle")],["insights","dades",tr("Dades","Insights")]].map(([k,i,n])=>'<button class="'+(route===k?"on":"")+'" onclick="UI.cyOff=0;go(\''+k+'\')">'+ui(i)+n+'</button>').join("");
@@ -62,13 +62,40 @@ function filaH(x,k){const d=day(k),v=(d.h||{})[x.id]||0,per=!isDaily(x),done=per
   const c=per?pCount(x,pStart(x,k)):0,nota=per?((x.per||1)>1?c+"/"+x.per:""):st>=3?nd(st):"";
   const dreta=x.type==="count"&&!per?'<span class="cnt"><button onclick="hc(\''+x.id+'\',-1)" aria-label="'+tr("Un menys","One less")+'"'+(v?"":" disabled")+'>'+ui("menys","s")+'</button><b>'+v+'/'+x.target+'</b><button onclick="hc(\''+x.id+'\',1)" aria-label="'+tr("Un més","One more")+'">'+ui("mes","s")+'</button></span>'
     :'<button class="chk'+(avui_||done?" on":"")+(done&&!avui_?" fet":"")+'" onclick="ht(\''+x.id+'\')" aria-pressed="'+avui_+'" aria-label="'+esc(hname(x))+'">'+ui("ok")+'</button>';
-  return '<div class="hb'+(done?" fet":"")+'"><button class="nm" onclick="'+(x.type==="count"&&!per?"hc('"+x.id+"',1)":"ht('"+x.id+"')")+'">'+hic(x)+'<span>'+esc(hname(x))+'</span>'+(nota?'<small>'+nota+'</small>':"")+'</button>'+(x.link?'<a class="lk" href="'+esc(x.link)+'" target="_blank" rel="noopener" aria-label="'+tr("Obre ","Open ")+esc(hname(x))+'">'+ui("fora","s")+'</a>':"")+dreta+'</div>';}
+  const ob=!UI.ord&&!!UI.obre["h_"+x.id];
+  return '<div class="hbw" data-id="'+x.id+'"><div class="hb'+(done?" fet":"")+'">'+(UI.ord?nansa(x):"")+'<button class="nm" onclick="'+(UI.ord?"":"UI.obre['h_"+x.id+"']="+!ob+";render()")+'" aria-expanded="'+ob+'">'+hic(x)+'<span>'+esc(hname(x))+'</span>'+(nota&&!UI.ord?'<small>'+nota+'</small>':"")+'</button>'+(UI.ord?"":(x.link?'<a class="lk" href="'+esc(x.link)+'" target="_blank" rel="noopener" aria-label="'+tr("Obre ","Open ")+esc(hname(x))+'">'+ui("fora","s")+'</a>':"")+dreta)+'</div>'+(ob?detallH(x,st):"")+'</div>';}
+/* El que es veu quan obres un hàbit */
+function detallH(x,st){const fr=x.freq==="week"?t("perW",x.per||1):x.freq==="month"?t("perM",x.per||1):x.days.every(Boolean)?t("fDay"):daysTxt(x.days),n=streak(x);
+  return '<div class="deth">'+(x.desc?'<p>'+esc(x.desc)+'</p>':'<p class="muted">'+tr("Encara no té descripció.","No description yet.")+'</p>')+'<p class="muted">'+fr+(n>1?" · "+streakTxt(x,n):"")+'</p><div class="row"><button class="btn sm" onclick="HF=null;SHEET={type:\'habit\',id:\''+x.id+'\'};render()">'+tr("Edita","Edit")+'</button><button class="btn sm" onclick="SHEET={type:\'hdet\',id:\''+x.id+'\'};render()">'+tr("Historial","History")+'</button></div></div>';}
+/* ================= ORDENAR ARROSSEGANT ================= */
+UIC.nansa='<path d="M5 9h14M5 15h14"/>';UIC.ordre='<path d="M8 5v14M4.500 8.500L8 5l3.500 3.500M16 19V5M12.500 15.500L16 19l3.500-3.500"/>';
+const nansa=x=>'<button class="nan" onpointerdown="agafa(event)" onkeydown="teclaM(event)" aria-label="'+tr("Mou ","Move ")+esc(hname(x))+tr(": arrossega o fes servir les fletxes",": drag or use arrow keys")+'">'+ui("nansa")+'</button>';
+/* Desa l'ordre nou només entre els hàbits de la llista: els altres no es mouen de lloc */
+function posaOrdre(ids){const de=new Set(ids),l=[];S.habits.forEach((h,i)=>{if(de.has(h.id))l.push(i);});const nou=ids.map(id=>S.habits.find(h=>h.id===id));l.forEach((p,i)=>{S.habits[p]=nou[i];});save();}
+const idsDe=c=>[...c.children].map(e=>e.dataset.id);
+function agafa(e){
+  if(e.button)return;e.preventDefault();const el=e.currentTarget.closest(".hbw"),c=el.parentNode,sc=el.closest(".full");let y=e.clientY,ty=0,viu=true;const dy=y-el.getBoundingClientRect().top;
+  el.classList.add("porta");document.documentElement.classList.add("arr");
+  const col=()=>{ // l'arrossegat no surt mai del lloc: són els veïns els que passen a l'altra banda
+    let nat=el.getBoundingClientRect().top-ty,top=y-dy;
+    for(let g=0;g<60;g++){const p=el.previousElementSibling,n=el.nextElementSibling,h=el.offsetHeight;
+      if(p&&top<nat-p.offsetHeight/2){el.after(p);}else if(n&&top>nat+n.offsetHeight/2){el.before(n);}else break;
+      nat=el.getBoundingClientRect().top-ty;}
+    const a=c.getBoundingClientRect(),lim=Math.max(a.top-8,Math.min(a.bottom-el.offsetHeight+8,top));ty=lim-nat;el.style.transform="translateY("+ty+"px)";};
+  const mou=v=>{y=v.clientY;col();};
+  const tic=()=>{if(!viu)return;const H=innerHeight,m=90,v=y<m?-(m-y)/6:y>H-m-50?(y-(H-m-50))/6:0;if(v){const w=sc||window;w.scrollBy(0,Math.max(-16,Math.min(16,v)));col();}requestAnimationFrame(tic);};
+  const fi=()=>{if(!viu)return;viu=false;removeEventListener("pointermove",mou);removeEventListener("pointerup",fi);removeEventListener("pointercancel",fi);removeEventListener("touchmove",atura);document.documentElement.classList.remove("arr");posaOrdre(idsDe(c));render();};
+  const atura=v=>v.preventDefault();
+  addEventListener("pointermove",mou);addEventListener("pointerup",fi);addEventListener("pointercancel",fi);addEventListener("touchmove",atura,{passive:false});requestAnimationFrame(tic);
+}
+function teclaM(e){const d=e.key==="ArrowUp"?-1:e.key==="ArrowDown"?1:0;if(!d)return;e.preventDefault();const el=e.currentTarget.closest(".hbw"),id=el.dataset.id,a=idsDe(el.parentNode),i=a.indexOf(id),j=i+d;if(j<0||j>=a.length)return;[a[i],a[j]]=[a[j],a[i]];posaOrdre(a);render();const q=document.querySelector('.hbw[data-id="'+id+'"] .nan');if(q)q.focus();}
 function editorHTML(k){
   const d=day(k),hs=S.habits.filter(x=>sched(x,k)),ps=S.habits.filter(x=>!isDaily(x)&&shownOn(x,k)),pf=ps.filter(x=>pMet(x,pStart(x,k))).length;
   let h='<section class="card">'+cap3(t("habits"),"soft",tr("«Dia suau» és per als dies que el cos demana descans: el que facis compta i el que no facis no trenca cap ratxa ni et baixa el percentatge. El número petit del costat d'un hàbit és la ratxa.","“Gentle day” is for days your body asks for rest: what you do counts, and what you don't won't break a streak or lower your percentage. The small number next to a habit is your streak."),
-    '<button class="chip'+(d.soft?" on":"")+'" onclick="setv(\'soft\',1)" aria-pressed="'+!!d.soft+'">'+tr("Dia suau","Gentle day")+'</button>');
-  h+=hs.length?hs.map(x=>filaH(x,k)).join(""):'<p class="muted">'+t("noHabits")+'</p>';
-  if(ps.length)h+=plec("per",t("periodic"),()=>ps.map(x=>filaH(x,k)).join(""),pf+"/"+ps.length);
+    UI.ord?'<button class="btn sm pri" onclick="UI.ord=false;render()">'+tr("Fet","Done")+'</button>':'<button class="chip'+(d.soft?" on":"")+'" onclick="setv(\'soft\',1)" aria-pressed="'+!!d.soft+'">'+tr("Dia suau","Gentle day")+'</button><button class="inf" onclick="UI.ord=true;render()" aria-label="'+tr("Ordena els hàbits","Reorder habits")+'">'+ui("ordre")+'</button>');
+  if(UI.ord)h+='<p class="muted">'+tr("Arrossega cada hàbit per les dues ratlles.","Drag each habit by the two lines.")+'</p>';
+  h+=hs.length?'<div class="llh">'+hs.map(x=>filaH(x,k)).join("")+'</div>':'<p class="muted">'+t("noHabits")+'</p>';
+  if(ps.length){const l=()=>'<div class="llh">'+ps.map(x=>filaH(x,k)).join("")+'</div>';h+=UI.ord?'<h4>'+t("periodic")+'</h4>'+l():plec("per",t("periodic"),l,pf+"/"+ps.length);}
   h+='</section>';
   h+='<section class="card"><div class="ch"><h3>'+t("howFeel")+'</h3>'+(d.mood?'<span class="dr muted">'+L().moodL[d.mood-1]+'</span>':"")+'</div><div class="faces">'+[1,2,3,4,5].map(n=>'<button class="'+(d.mood===n?"on":"")+'" style="--mc:var(--m'+n+')" onclick="setv(\'mood\','+n+')" aria-label="'+L().moodL[n-1]+'" aria-pressed="'+(d.mood===n)+'">'+face(n)+'</button>').join("")+'</div>';
   const F=d.feel||[],Y=d.sym||[],fl=d.flow||0;
@@ -221,7 +248,7 @@ function renderSheet(){
   r.innerHTML='<div class="vel'+(p?" ja":"")+'" onclick="if(event.target===this)closeSheet()"><div class="full" role="dialog" aria-modal="true" aria-label="'+esc(ti)+'"><div class="fh"><h2>'+ti+'</h2><button class="rod" onclick="closeSheet()" aria-label="'+t("close")+'">'+ui("x")+'</button></div>'+b+'</div></div>';
   document.body.style.overflow="hidden";r.querySelector(".full").scrollTop=sc;
 }
-function closeSheet(){if(noteT){Object.keys(S.days).includes(EDIT)&&clean(EDIT);save();}SHEET=null;UI.delH=false;HF=null;UI.obre={};if(route!=="today")EDIT=TODAY();else if(EDIT>TODAY())EDIT=TODAY();render();}
+function closeSheet(){if(noteT){Object.keys(S.days).includes(EDIT)&&clean(EDIT);save();}SHEET=null;UI.delH=false;HF=null;UI.obre={};UI.qs="";UI.ord=false;if(route!=="today")EDIT=TODAY();else if(EDIT>TODAY())EDIT=TODAY();render();}
 
 /* ================= RESPIRA ================= */
 const RESP=[["calma",[4,0,6,0]],["quadrada",[4,4,4,4]],["478",[4,7,8,0]]];
@@ -248,7 +275,7 @@ function vSettings(){
   const tgl=(on,js,n)=>'<label class="tgl"><input type="checkbox"'+(on?" checked":"")+' onchange="'+js+'" aria-label="'+esc(n)+'"><i></i></label>';
   const pers=(a,fn)=>a.length?'<div class="chips">'+a.map(c=>'<span class="chip">'+esc(c.name)+'<button onclick="'+fn+'(\''+c.id+'\')" aria-label="'+t("del")+" "+esc(c.name)+'">'+ui("x","s")+'</button></span>').join("")+'</div>':'<p class="muted">'+tr("Encara no n'has escrit cap.","None yet.")+'</p>';
   return titol(t("settings"))+
-  sec("hab",t("manageHabits"),()=>S.habits.slice().sort((a,b)=>b.active-a.active).map(x=>'<div class="hb"><button class="nm'+(x.active?"":" off")+'" onclick="SHEET={type:\'habit\',id:\''+x.id+'\'};render()">'+hic(x)+'<span>'+esc(hname(x))+'</span><small>'+(x.freq==="week"?t("perW",x.per||1):x.freq==="month"?t("perM",x.per||1):x.days.every(Boolean)?"":daysTxt(x.days))+'</small></button>'+tgl(x.active,"toggleH('"+x.id+"',this.checked)",hname(x))+'</div>').join("")+'<div class="row"><button class="btn pri" onclick="SHEET={type:\'habit\',id:null};render()">'+t("addHabit")+'</button></div>')+
+  sec("hab",t("manageHabits"),()=>[[tr("Cada dia","Daily"),x=>x.active&&isDaily(x)],[t("periodic"),x=>x.active&&!isDaily(x)],[tr("Apagats","Off"),x=>!x.active]].map(([n,f])=>{const l=S.habits.filter(f);return l.length?'<h4>'+n+'</h4><div class="llh">'+l.map(x=>'<div class="hbw" data-id="'+x.id+'"><div class="hb">'+nansa(x)+'<button class="nm'+(x.active?"":" off")+'" onclick="SHEET={type:\'habit\',id:\''+x.id+'\'};render()">'+hic(x)+'<span>'+esc(hname(x))+'</span><small>'+(x.freq==="week"?t("perW",x.per||1):x.freq==="month"?t("perM",x.per||1):x.days.every(Boolean)?"":daysTxt(x.days))+'</small></button>'+tgl(x.active,"toggleH('"+x.id+"',this.checked)",hname(x))+'</div></div>').join("")+'</div>':"";}).join("")+'<div class="row"><button class="btn pri" onclick="SHEET={type:\'habit\',id:null};render()">'+t("addHabit")+'</button></div>')+
   sec("cic",t("cycleSettings"),()=>'<div class="dos"><label>'+t("typLen")+'<input type="number" min="18" max="50" value="'+S.cycle.len+'" onchange="setCyc(\'len\',this.value,18,50)"></label><label>'+t("typPlen")+'<input type="number" min="1" max="12" value="'+S.cycle.plen+'" onchange="setCyc(\'plen\',this.value,1,12)"></label></div>'+[["fertile","showFert"],["mucus","trackMucus"],["lh","trackLH"],["temp","trackTemp"]].map(([k,l])=>'<div class="kv"><span>'+t(l)+'</span>'+tgl(S.cycle[k],"S.cycle."+k+"=this.checked;changed()",t(l))+'</div>').join(""))+
   sec("per",tr("Símptomes i emocions meves","My symptoms & emotions"),()=>'<h4>'+t("symptoms")+'</h4>'+pers(S.symCustom,"delSym")+'<h4>'+t("feelings")+'</h4>'+pers(S.feelCustom,"delFeel")+'<p class="muted">'+tr("Si n'elimines un, també s'esborra dels dies on l'havies posat.","Deleting one also removes it from the days you logged it.")+'</p>')+
   sec("asp",tr("Aspecte i idioma","Appearance & language"),()=>'<div class="seg">'+["auto","light","dark"].map(x=>'<button class="'+(S.theme===x?"on":"")+'" onclick="S.theme=\''+x+'\';changed()">'+L().themeL[x]+'</button>').join("")+'</div><div class="seg"><button class="'+(S.lang==="ca"?"on":"")+'" onclick="S.lang=\'ca\';changed()">Català</button><button class="'+(S.lang==="en"?"on":"")+'" onclick="S.lang=\'en\';changed()">English</button></div>')+
@@ -256,34 +283,43 @@ function vSettings(){
     (UI.imp?'<label class="btn">'+t("chooseFile")+'<input type="file" accept=".json,application/json,text/plain" class="sr" onchange="importFile(this)"></label><textarea id="impt" rows="3" placeholder="'+t("importPh")+'"></textarea><button class="btn" onclick="importText($(\'impt\').value)">'+t("importBtn")+'</button>':"")+
     (UI.reset?'<p>'+t("resetSure")+'</p><div class="row"><button class="btn mal" onclick="doReset()">'+t("resetYes")+'</button><button class="btn" onclick="UI.reset=false;render()">'+t("cancel")+'</button></div>':'<button class="txt mal" onclick="UI.reset=true;render()">'+t("reset")+'</button>'));
 }
-const daysTxt=d=>d.map((v,i)=>v?L().wd[i]:"").filter(Boolean).join(" ");
-function moveH(id,dir){const A=S.habits,i=A.findIndex(h=>h.id===id);let j=i+dir;while(A[j]&&A[j].active!==A[i].active)j+=dir;if(!A[j])return;[A[i],A[j]]=[A[j],A[i]];changed();}
+const daysTxt=d=>{const f=q=>d.map((v,i)=>!!v===q?L().wd[i]:"").filter(Boolean).join(" ");return d.filter(Boolean).length>4?tr("menys ","not ")+f(false):f(true);};
 function toggleH(id,on){const x=S.habits.find(h=>h.id===id);x.active=on;if(on&&(!x.since||x.since>TODAY()))x.since=TODAY();changed();}
 function setCyc(k,v,lo,hi){const n=parseInt(v,10);if(n>=lo&&n<=hi)S.cycle[k]=n;changed();}
 /* Idees d'hàbits: [nom ca, nom en, símbol, freqüència, vegades, enllaç] */
-const IDEES=[["Cultura","Cultura","estrella","day",1,"https://paulagaya.github.io/cultura/"],["Francès 15 min","French 15 min","veu","day",1],["Mòbil lluny, primers i últims 30 min","Phone away, first & last 30 min","mobil","day",1],["Dormir 8 hores","Sleep 8 hours","lluna","day",1],["Dutxa llarga i gua sha","Everything shower & gua sha","dutxa","week",1],["Cabell i peus","Haircare & feetcare","pinta","week",1],["Diari i gratitud","Journal & gratitude","ploma","week",1],["Planificar la setmana","Plan the week","diana","week",1],["Meal prep","Meal prep","olla","week",1],["Repassar els objectius","Review my goals","diana","month",1],["Trucar a algú que estimo","Call someone I love","amics","week",1]];
+const IDEES=[["Cultura","Cultura","estrella","day",1,"https://paulagaya.github.io/cultura/"],["Francès 15 min","French 15 min","veu","day",1],["Mòbil lluny","Phone away","mobil","day",1,"","Els primers i els últims 30 minuts del dia.","The first and last 30 minutes of the day."],["Dormir 8 hores","Sleep 8 hours","lluna","day",1],["Dutxa llarga","Everything shower","dutxa","week",1,"","Amb calma, i gua sha en acabar.","Unhurried, with gua sha at the end."],["Cabell i peus","Haircare & feetcare","pinta","week",1],["Diari i gratitud","Journal & gratitude","ploma","week",1],["Planificar la setmana","Plan the week","diana","week",1],["Meal prep","Meal prep","olla","week",1],["Repassar els objectius","Review my goals","diana","month",1],["Trucar a algú que estimo","Call someone I love","amics","week",1]];
 let HF=null;
 function habitSheet(){
   const ex=SHEET.id?S.habits.find(h=>h.id===SHEET.id):null;
-  if(!HF||HF._for!==SHEET.id)HF=ex?{_for:SHEET.id,name:hname(ex),ic:ex.ic,type:ex.type,target:ex.target||8,unit:hunit(ex),days:ex.days.slice(),link:ex.link||"",freq:ex.freq||"day",per:ex.per||1}:{_for:null,name:"",ic:"fulla",type:"check",target:8,unit:"",days:[1,1,1,1,1,1,1],link:"",freq:"day",per:1};
+  if(!HF||HF._for!==SHEET.id)HF=ex?{_for:SHEET.id,name:hname(ex),desc:ex.desc||"",ic:ex.ic,type:ex.type,target:ex.target||8,unit:hunit(ex),days:ex.days.slice(),link:ex.link||"",freq:ex.freq||"day",per:ex.per||1}:{_for:null,name:"",desc:"",ic:"fulla",type:"check",target:8,unit:"",days:[1,1,1,1,1,1,1],link:"",freq:"day",per:1};
   const f=HF,sg=(k,o)=>'<div class="seg">'+o.map(([v,n])=>'<button class="'+(f[k]===v?"on":"")+'" onclick="HF.'+k+'=\''+v+'\';renderSheet()">'+n+'</button>').join("")+'</div>';
   const idees=ex?[]:IDEES.map((x,i)=>[x,i]).filter(([x])=>!S.habits.some(h=>h.active&&hname(h).toLowerCase()===tr(x[0],x[1]).toLowerCase()));
   let b=(idees.length?plec("ide",tr("Idees","Ideas"),()=>'<div class="chips">'+idees.map(([x,i])=>'<button class="chip" onclick="posaIdea('+i+')">'+tr(x[0],x[1])+'</button>').join("")+'</div>'):"")+
-    '<label>'+t("habitName")+'<input type="text" value="'+esc(f.name)+'" oninput="HF.name=this.value"></label>'+
-    plec("sim",ico(HI[f.ic])+tr("Símbol","Symbol"),()=>'<div class="sims">'+Object.keys(HI).map(k=>'<button class="'+(f.ic===k?"on":"")+'" onclick="HF.ic=\''+k+'\';renderSheet()" aria-label="'+k+'" aria-pressed="'+(f.ic===k)+'">'+ico(HI[k])+'</button>').join("")+'</div>')+
+    '<label>'+tr("Títol curt","Short title")+'<input type="text" value="'+esc(f.name)+'" oninput="HF.name=this.value" autocapitalize="sentences"></label><label>'+tr("Descripció (només es veu si obres l'hàbit)","Description (only shown when you open the habit)")+'<textarea rows="3" oninput="HF.desc=this.value">'+esc(f.desc)+'</textarea></label>'+
+    plec("sim",ico(HI[f.ic])+tr("Símbol","Symbol"),()=>tauler(f.ic))+
     '<h4>'+t("freq")+'</h4>'+sg("freq",[["day",t("fDay")],["week",t("fWeek")],["month",t("fMonth")]])+
     (f.freq!=="day"?'<h4>'+(f.freq==="week"?t("timesWeek"):t("timesMonth"))+'</h4><div class="pas"><button class="rod" onclick="HF.per=Math.max(1,HF.per-1);renderSheet()" aria-label="−">'+ui("menys")+'</button><b>'+f.per+'</b><button class="rod" onclick="HF.per=Math.min('+(f.freq==="week"?7:31)+',HF.per+1);renderSheet()" aria-label="+">'+ui("mes")+'</button></div>':
      '<div class="d7">'+L().wd.map((w,i)=>'<button class="'+(f.days[i]?"on":"")+'" onclick="HF.days['+i+']=HF.days['+i+']?0:1;renderSheet()" aria-pressed="'+!!f.days[i]+'">'+w+'</button>').join("")+'</div><h4>'+t("type")+'</h4>'+sg("type",[["check",t("tCheck")],["count",t("tCount")]])+
      (f.type==="count"?'<div class="dos"><label>'+t("target")+'<input type="number" min="1" max="999" value="'+f.target+'" oninput="HF.target=parseInt(this.value,10)||1"></label><label>'+t("unit")+'<input type="text" value="'+esc(f.unit)+'" oninput="HF.unit=this.value"></label></div>':""))+
-    '<label>'+t("link")+'<input type="url" placeholder="https://" value="'+esc(f.link)+'" oninput="HF.link=this.value"></label><div class="row"><button class="btn pri" onclick="saveHabit()">'+t("save")+'</button>'+(ex?'<button class="btn" onclick="moveH(\''+ex.id+'\',-1)">'+tr("Puja","Move up")+'</button><button class="btn" onclick="moveH(\''+ex.id+'\',1)">'+tr("Baixa","Move down")+'</button>':"")+'</div>'+
+    '<label>'+t("link")+'<input type="url" placeholder="https://" value="'+esc(f.link)+'" oninput="HF.link=this.value"></label><div class="row"><button class="btn pri" onclick="saveHabit()">'+t("save")+'</button>'+'</div>'+
     (ex?UI.delH?'<p>'+t("delSure")+'</p><div class="row"><button class="btn mal" onclick="delHabit()">'+t("yes")+'</button><button class="btn" onclick="UI.delH=false;renderSheet()">'+t("cancel")+'</button></div>':'<button class="txt mal" onclick="UI.delH=true;renderSheet()">'+t("del")+'</button>':"");
   return {title:ex?t("editHabit"):t("newHabit"),body:b};
 }
-function posaIdea(i){const x=IDEES[i];Object.assign(HF,{name:tr(x[0],x[1]),ic:x[2],freq:x[3],per:x[4],link:x[5]||""});UI.obre.ide=false;renderSheet();}
+/* Tots els símbols, per categories i amb cerca */
+const simB=(k,w)=>'<button class="'+(HF.ic===k?"on":"")+'" data-w="'+esc(w)+'" onclick="triaSim(\''+k+'\')" aria-label="'+esc(w.split(" ")[0]||k)+'" aria-pressed="'+(HF.ic===k)+'">'+ico(HI[k])+'</button>';
+function tauler(){const g=(n,l)=>'<div class="gs"><h4>'+n+'</h4><div class="sims">'+l+'</div></div>';
+  setTimeout(filtraSim,0);
+  return '<input type="search" id="qs" placeholder="'+tr("Cerca: ioga, te, viatge…","Search in Catalan or English")+'" aria-label="'+tr("Cerca un símbol","Search a symbol")+'" value="'+esc(UI.qs||"")+'" oninput="UI.qs=this.value;filtraSim()"><div class="tau" id="tau">'+
+    g(tr("Bàsics","Basics"),BASE.map(k=>simB(k,PAR[k]||k)).join(""))+CATS.map(c=>g(tr(c[0],c[1]),Object.keys(c[2]).map(k=>simB("l-"+k,c[2][k][0]+" "+k)).join(""))).join("")+'<p class="muted" id="qn" hidden>'+tr("Cap símbol amb aquesta paraula.","No symbol matches.")+'</p></div>';}
+const pla=x=>String(x).toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"");
+function filtraSim(){const e=$("tau");if(!e)return;const q=pla(UI.qs||"").trim().split(/\s+/).filter(Boolean);let n=0;
+  e.querySelectorAll(".gs").forEach(g=>{let m=0;g.querySelectorAll("button").forEach(b=>{const o=q.every(w=>pla(b.dataset.w).split(/[\s'-]+/).some(p=>p.startsWith(w)));b.hidden=!o;if(o)m++;});g.hidden=!m;n+=m;});$("qn").hidden=!!n;}
+function triaSim(k){HF.ic=k;HF.icT=true;const y=$("tau")?$("tau").scrollTop:0;renderSheet();if($("tau"))$("tau").scrollTop=y;filtraSim();}
+function posaIdea(i){const x=IDEES[i];Object.assign(HF,{name:tr(x[0],x[1]),desc:tr(x[6],x[7])||"",ic:x[2],freq:x[3],per:x[4],link:x[5]||""});UI.obre.ide=false;renderSheet();}
 function saveHabit(){
   const f=HF,nm=(f.name||"").trim();if(!nm){toast(t("habitName")+"?");return;}if(!f.days.some(Boolean))f.days=[1,1,1,1,1,1,1];
-  let x=SHEET.id&&S.habits.find(h=>h.id===SHEET.id);if(!x){x={id:"h"+Date.now().toString(36),active:true,since:TODAY()};S.habits.push(x);if(f.ic==="fulla")f.ic=iconaDe({name:nm});}
-  if(!(x.key&&nm===hname(x)))x.name=nm;x.ic=f.ic;x.type=f.type;if(f.type==="count"){x.target=Math.max(1,f.target||1);if(!(x.ukey&&f.unit===hunit(x))){x.unit=f.unit;delete x.ukey;}}
+  let x=SHEET.id&&S.habits.find(h=>h.id===SHEET.id);if(!x){x={id:"h"+Date.now().toString(36),active:true,since:TODAY()};S.habits.push(x);if(f.ic==="fulla"&&!f.icT)f.ic=iconaDe({name:nm});}
+  if(!(x.key&&nm===hname(x)))x.name=nm;const de=(f.desc||"").trim();if(de)x.desc=de;else delete x.desc;x.ic=f.ic;x.type=f.type;if(f.type==="count"){x.target=Math.max(1,f.target||1);if(!(x.ukey&&f.unit===hunit(x))){x.unit=f.unit;delete x.ukey;}}
   x.days=f.days.slice();x.freq=f.freq;if(f.freq!=="day"){x.type="check";x.per=Math.max(1,f.per||1);}else delete x.per;
   const l=(f.link||"").trim();if(/^https?:\/\//i.test(l))x.link=l;else delete x.link;save();toast(t("saved"));closeSheet();
 }
@@ -296,7 +332,9 @@ async function envia(nom,txt,tipus){
 }
 async function shareBackup(){if(await envia("arrel-copia-"+TODAY()+".json",JSON.stringify(S),"application/json"))markBackup();}
 function importText(txt){try{const o=JSON.parse(txt);
-  if(o&&o.arrel==="merge"){(o.periods||[]).forEach(([a,b])=>setFlowRange(a,b));(o.habits||[]).forEach(x=>{if(!S.habits.find(h=>h.id===x.id))S.habits.push(Object.assign({days:[1,1,1,1,1,1,1],since:TODAY(),active:true,type:"check"},x));});if(o.cycle)Object.assign(S.cycle,o.cycle);S.onboarded=true;}
+  if(o&&o.arrel==="merge"){(o.periods||[]).forEach(([a,b])=>setFlowRange(a,b));(o.habits||[]).forEach(x=>{if(!S.habits.find(h=>h.id===x.id))S.habits.push(Object.assign({days:[1,1,1,1,1,1,1],since:TODAY(),active:true,type:"check"},x));});if(o.cycle)Object.assign(S.cycle,o.cycle);
+    let n=0;(o.canvis||[]).forEach(x=>{const h=S.habits.find(q=>q.id===x.id);if(!h)return;n++;["name","desc"].forEach(f=>{if(typeof x[f]==="string"&&x[f])h[f]=x[f];});if(HI[x.ic])h.ic=x.ic;});
+    if(o.canvis){save();UI.imp=false;toast(plu(n,tr("hàbit actualitzat","habit updated"),tr("hàbits actualitzats","habits updated")));go("today");return;}S.onboarded=true;}
   else{if(!o||o.v!==1||!o.days||!Array.isArray(o.habits))throw 0;S=o;S.onboarded=true;if(!S.lastBackupN)S.lastBackupN=dn(TODAY());}
   _cs=null;_pf=null;migrate();save();UI.imp=false;toast(tr("Importada","Imported"));go("today");}catch(e){toast(t("badImport"));}}
 function importFile(i){const f=i.files&&i.files[0];if(f)f.text().then(importText);}

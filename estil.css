@@ -58,7 +58,7 @@ nav button{flex:1;max-width:150px;height:55px;border:0;background:none;padding:0
 .linia .num{font-family:ui-serif,"New York",Georgia,serif;font-size:26px;font-weight:700;min-width:30px;display:grid;place-items:center;color:var(--accent)}.g{flex:1;min-width:0}.linia b{font-weight:600;display:block}.linia small{color:var(--muted);font-size:13.5px}
 .avis{display:flex;align-items:center;gap:12px;justify-content:space-between;padding:2px 4px 14px;font-size:15px;color:var(--ink2)}.avis .btn{flex:none}
 /* hàbits */
-.hb{display:flex;align-items:center;gap:4px;border-top:1px solid var(--line)}.ch+.hb,.expl+.hb,.cos>.hb:first-child{border-top:0}
+.hb{display:flex;align-items:center;gap:4px;border-top:1px solid var(--line)}.llh>.hbw:first-child>.hb{border-top:0}
 .nm{flex:1;min-width:0;display:flex;align-items:center;gap:13px;border:0;background:none;text-align:left;min-height:54px;padding:6px 0}.nm .ic{color:var(--ink2)}.nm span{overflow-wrap:anywhere}.nm small{margin-left:auto;color:var(--muted);font-size:13px;padding:0 6px;white-space:nowrap}
 .hb.fet .nm span,.hb.fet .nm .ic,.nm.off{color:var(--muted)}
 .lk{width:36px;height:44px;display:grid;place-items:center}
@@ -129,3 +129,11 @@ pre{white-space:pre-wrap;font:14px/1.55 -apple-system,system-ui,sans-serif;backg
 .sr{position:absolute;width:1px;height:1px;opacity:0;pointer-events:none}
 :focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 @media (prefers-reduced-motion:reduce){.vel,.full,.resp{animation:none}}
+
+/* obrir i ordenar hàbits */
+.deth{padding:0 0 14px 35px;font-size:15px;color:var(--ink2)}.deth p{margin:0 0 6px;white-space:pre-line}.deth .row{margin-top:10px}.dsc{white-space:pre-line}
+.nan{width:40px;height:48px;margin-left:-10px;border:0;background:none;padding:0;display:grid;place-items:center;flex:none;color:var(--muted);touch-action:none;cursor:grab;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+.hbw.porta{position:relative;z-index:5}.hbw.porta>.hb{background:var(--card);border-radius:12px;border-color:transparent;box-shadow:0 6px 22px rgba(60,45,20,.22)}
+.arr,.arr body{-webkit-user-select:none;user-select:none;cursor:grabbing}.arr{overscroll-behavior:none}
+.tau{max-height:320px;overflow-y:auto;overscroll-behavior:contain;margin:0 -4px;padding:0 4px}.gs h4{margin:14px 0 4px}.gs[hidden],.sims [hidden]{display:none}
+input[type=search]{width:100%;min-height:48px;border:1px solid var(--line);background:var(--card2);border-radius:12px;padding:10px 13px;font-size:16px;outline:none;-webkit-appearance:none;appearance:none;margin:0}input[type=search]:focus{border-color:var(--accent)}

@@ -102,7 +102,7 @@ function habitDet(id){
   const pf=PHASES.map(p=>[p,0,0]);all.forEach(k=>{const c=cycleAt(k);if(!c||!isDaily(x)||!sched(x,k))return;const o=pf.find(a=>a[0]===c.phase);o[2]++;if(isDone(x,k))o[1]++;});
   if(pf.filter(a=>a[2]>=4).length>1)h+='<section class="card"><div class="ch"><h3>'+tr("Segons la fase del cicle","By cycle phase")+'</h3></div>'+pf.filter(a=>a[2]>=4).map(a=>'<div class="br"><span>'+punt(a[0])+L().phases[a[0]]+'</span>'+barra(a[1]*100/a[2],PHCOL[a[0]])+'<b>'+Math.round(a[1]*100/a[2])+'%</b></div>').join("")+'</section>';
   const D=descobriments().filter(d=>d.t.includes("<b>"+esc(hname(x))+"</b>"));if(D.length)h+='<section class="card">'+D.map(d=>'<div class="des"><p>'+d.t+'</p><small>'+d.n+'</small></div>').join("")+'</section>';
-  return {title:esc(hname(x)),body:h+'<p class="muted">'+(q?tr("Els últims 90 dies: ","Last 90 days: ")+q.a+tr(" de "," of ")+u(q.b)+".":"")+'</p><button class="btn" onclick="HF=null;SHEET={type:\'habit\',id:\''+x.id+'\'};render()">'+t("editHabit")+'</button>'};
+  return {title:esc(hname(x)),body:(x.desc?'<p class="sub dsc">'+esc(x.desc)+'</p>':"")+h+'<p class="muted">'+(q?tr("Els últims 90 dies: ","Last 90 days: ")+q.a+tr(" de "," of ")+u(q.b)+".":"")+'</p><button class="btn" onclick="HF=null;SHEET={type:\'habit\',id:\''+x.id+'\'};render()">'+t("editHabit")+'</button>'};
 }
 
 /* ---------- Ànim ---------- */
