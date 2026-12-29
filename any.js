@@ -52,3 +52,9 @@ function anyLlSheet(){return {title:tr("Enganxa una llista","Paste a list"),body
 function anyLlista(){const te=new Set(deAny(anyV()).map(x=>pla(x.t))),l=$("anyL").value.split("\n").map(s=>s.replace(/^\s*(?:[-–•*·]|\d+[.)])\s*/,"").replace(EMO,"").trim()).filter(s=>s&&!te.has(pla(s))&&te.add(pla(s)));if(!l.length)return;l.forEach((n,i)=>S.anys.push(nouAny(n,i)));save();closeSheet();}
 /* Al dia: el que vas fer aquell dia de la llista de l'any */
 const anyDia=k=>S.anys.filter(x=>x.f.some(r=>r.k===k)).map(x=>'<button class="linia" onclick="'+anyO("any",x.id)+'"><span class="num">'+hic(x)+'</span><span class="g"><b>'+esc(x.t)+'</b><small>'+tr("De la llista del ","From your list for ")+x.any+'</small></span>'+ui("ok","s")+'</button>').join("");
+/* Objectius d'un fitxer. Si hi ha un hàbit apagat amb el mateix nom, n'agafa la descripció i el símbol i, si no l'has marcat mai, el treu dels hàbits */
+function importaAnys(l){let n=0;
+  l.forEach((x,i)=>{if(!x||typeof x.t!=="string"||!x.t.trim())return;const y=Number.isInteger(x.any)?x.any:anyDef(),noms=[x.t,...(Array.isArray(x.igual)?x.igual:[])].map(pla),h=S.habits.find(q=>!q.active&&noms.includes(pla(hname(q))));
+    if(!S.anys.some(q=>q.any===y&&noms.includes(pla(q.t)))){const t_=x.t.trim().slice(0,80),d=(h&&h.desc)||(typeof x.desc==="string"?x.desc.trim():""),o={id:"a"+Date.now().toString(36)+i,any:y,t:t_,ic:h&&h.ic!=="fulla"&&HI[h.ic]?h.ic:HI[x.ic]?x.ic:simDe(t_),f:[]};if(d)o.desc=d;S.anys.push(o);n++;}
+    if(h&&!Object.values(S.days).some(d=>d.h&&d.h[h.id]))S.habits=S.habits.filter(q=>q!==h);});
+  return n;}

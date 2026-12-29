@@ -338,6 +338,7 @@ async function shareBackup(){if(await envia("arrel-copia-"+TODAY()+".json",JSON.
 function importText(txt){try{const o=JSON.parse(txt);
   if(o&&o.arrel==="merge"){(o.periods||[]).forEach(([a,b])=>setFlowRange(a,b));(o.habits||[]).forEach(x=>{if(!S.habits.find(h=>h.id===x.id))S.habits.push(Object.assign({days:[1,1,1,1,1,1,1],since:TODAY(),active:true,type:"check"},x));});if(o.cycle)Object.assign(S.cycle,o.cycle);
     let n=0;(o.canvis||[]).forEach(x=>{const h=S.habits.find(q=>q.id===x.id);if(!h)return;n++;["name","desc"].forEach(f=>{if(typeof x[f]==="string"&&x[f])h[f]=x[f];});if(HI[x.ic])h.ic=x.ic;});
+    if(Array.isArray(o.anys)){const q=importaAnys(o.anys);save();UI.imp=false;toast(plu(q,tr("objectiu afegit","goal added"),tr("objectius afegits","goals added")));go("any");return;}
     if(o.canvis){save();UI.imp=false;toast(plu(n,tr("hàbit actualitzat","habit updated"),tr("hàbits actualitzats","habits updated")));go("today");return;}S.onboarded=true;}
   else{if(!o||o.v!==1||!o.days||!Array.isArray(o.habits))throw 0;S=o;S.onboarded=true;if(!S.lastBackupN)S.lastBackupN=dn(TODAY());}
   _cs=null;_pf=null;migrate();save();UI.imp=false;toast(tr("Importada","Imported"));go("today");}catch(e){toast(t("badImport"));}}
