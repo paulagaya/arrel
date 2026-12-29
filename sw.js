@@ -1,6 +1,6 @@
 // Arrel: funcionament sense connexió. Apuja el número quan canviïs algun fitxer.
-const CACHE = 'arrel-v7';
-const FILES = ['./', './index.html', './estil.css', './simbols.js', './simbols2.js', './dades.js', './app.js', './estadistiques.js', './manifest.webmanifest', './apple-touch-icon.png', './icon-192.png', './icon-512.png'];
+const CACHE = 'arrel-v8';
+const FILES = ['./', './index.html', './estil.css', './simbols.js', './simbols2.js', './dades.js', './son.js', './any.js', './app.js', './estadistiques.js', './manifest.webmanifest', './apple-touch-icon.png', './icon-192.png', './icon-512.png'];
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(FILES.map(f => new Request(f, { cache: 'reload' })))).then(() => self.skipWaiting()));
 });

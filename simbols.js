@@ -37,6 +37,7 @@ const HI={
 };
 const UIC={
  avui:'<path d="M12 21v-9M12 14C7 14 5 11 5 7c4.500 0 7 2 7 7zM12 12c0-4 2-6.500 7-6.500 0 4.500-2.500 6.500-7 6.500z"/>',
+ diana:'<path d="M6 21V4h11.500l-2.500 4 2.500 4H6"/>',
  calendari:'<rect x="3.500" y="5" width="17" height="15.500" rx="3"/><path d="M3.500 10h17M8 3v4M16 3v4"/>',
  cicle:'<path d="M20 12a8 8 0 1 1-4-6.900"/><circle cx="18" cy="6.500" r="1.600"/>',
  dades:'<path d="M5 20v-7M12 20V5M19 20v-10"/>',

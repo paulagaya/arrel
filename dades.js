@@ -189,7 +189,7 @@ function fresh(){
 }
 let S=fresh();
 function load(){try{const r=localStorage.getItem(KEY);if(r){const o=JSON.parse(r);if(o&&o.v===1){S=o;}}}catch(e){}migrate();}
-function migrate(){const td=TODAY();let ch=false;if(S.cycle&&S.cycle.lh===undefined){S.cycle.lh=true;ch=true;}if(!Array.isArray(S.feelCustom)){S.feelCustom=[];ch=true;}if(!Array.isArray(S.symCustom)){S.symCustom=[];ch=true;}if(!S.weeks||typeof S.weeks!=="object"){S.weeks={};ch=true;}
+function migrate(){const td=TODAY();let ch=false;if(S.cycle&&S.cycle.lh===undefined){S.cycle.lh=true;ch=true;}if(!Array.isArray(S.feelCustom)){S.feelCustom=[];ch=true;}if(!Array.isArray(S.symCustom)){S.symCustom=[];ch=true;}if(!S.weeks||typeof S.weeks!=="object"){S.weeks={};ch=true;}if(!Array.isArray(S.anys)){S.anys=[];ch=true;}
   S.habits.forEach(h=>{if(!h.ic||!HI[h.ic]){h.ic=iconaDe(h);ch=true;}});
   DEF_HABITS.forEach(d=>{const x=S.habits.find(h=>h.id===d.id);
     if(!x){S.habits.push(Object.assign({days:[1,1,1,1,1,1,1],since:td},JSON.parse(JSON.stringify(d))));ch=true;}

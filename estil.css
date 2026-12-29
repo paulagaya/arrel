@@ -137,3 +137,12 @@ pre{white-space:pre-wrap;font:14px/1.55 -apple-system,system-ui,sans-serif;backg
 .arr,.arr body{-webkit-user-select:none;user-select:none;cursor:grabbing}.arr{overscroll-behavior:none}
 .tau{max-height:320px;overflow-y:auto;overscroll-behavior:contain;margin:0 -4px;padding:0 4px}.gs h4{margin:14px 0 4px}.gs[hidden],.sims [hidden]{display:none}
 input[type=search]{width:100%;min-height:48px;border:1px solid var(--line);background:var(--card2);border-radius:12px;padding:10px 13px;font-size:16px;outline:none;-webkit-appearance:none;appearance:none;margin:0}input[type=search]:focus{border-color:var(--accent)}
+
+/* llista de l'any */
+.anyp{margin:0 4px 20px}.anyp b{display:block;font:700 40px/1.1 ui-serif,"New York",Georgia,serif;margin-bottom:10px}.anyp small{font:500 16px -apple-system,system-ui,sans-serif;color:var(--ink2)}
+.anyh{margin:0 4px 10px}.anyg{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-bottom:22px}
+.anyt{position:relative;display:flex;flex-direction:column;align-items:flex-start;gap:4px;min-height:132px;text-align:left;border:1.5px dashed var(--s0);background:none;border-radius:18px;padding:15px;color:var(--ink)}.anyt>.ic{width:28px;height:28px;color:var(--ink2);margin-bottom:auto}.anyt span{font-weight:600;font-size:15.5px;line-height:1.3;overflow-wrap:anywhere;margin-top:12px}.anyt small{font-size:13px;color:var(--muted)}
+.anyt.fet{border:1.5px solid var(--accent);background:var(--accent);color:var(--accent-ink)}.anyt.fet>.ic,.anyt.fet small{color:inherit}.anyt em{position:absolute;top:13px;right:13px}
+.sont{text-align:center;margin:12px 0 2px;min-height:34px}.sont b{display:block;font:700 26px ui-serif,"New York",Georgia,serif}.sont small{font-size:13.5px;color:var(--muted)}
+input[type=time]{width:100%;min-width:0;min-height:48px;border:1px solid var(--line);background:var(--card2);border-radius:12px;padding:10px 13px;font-size:17px;outline:none;-webkit-appearance:none;appearance:none}input[type=time]:focus{border-color:var(--accent)}input[type=time]::-webkit-date-and-time-value{text-align:left}
+.cnt .amp{min-width:44px;white-space:nowrap}.plec .cos .dos{margin-top:-4px}
